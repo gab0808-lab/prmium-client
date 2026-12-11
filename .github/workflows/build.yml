@@ -13,7 +13,7 @@ jobs:
         with:
           gradle-version: 9.2.1
       - - run: gradle build
-        working-directory: novaclient
+        working-directory: premiumclient
       - uses: actions/upload-artifact@v4
         with:
           name: premiumclient
