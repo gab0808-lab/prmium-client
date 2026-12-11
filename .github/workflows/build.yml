@@ -10,6 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Extract project
+        run: |
+          unzip -q premium-client.zip -d project
+          ls -la project
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,11 +25,16 @@ jobs:
           gradle-version: 9.2.1
 
       - name: Build
-        run: gradle build
-        working-directory: premiumclient
+        run: |
+          BUILD_FILE=$(find project -type f \( -name build.gradle -o -name build.gradle.kts \) | head -n 1)
+          if [ -z "$BUILD_FILE" ]; then
+            echo "Keine Gradle-Builddatei gefunden!"
+            exit 1
+          fi
+          gradle -p "$(dirname "$BUILD_FILE")" build
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: premiumclient
-          path: premiumclient/build/libs/*.jar
+          path: project/**/build/libs/*.jar
